@@ -106,21 +106,29 @@
     return 'other';
   }
 
-  // Leadership vs individual contributor, inferred from the title.
-  // Match whole words so "Account" doesn't accidentally match "cco", etc.
-  function levelOf(job) {
-    const words = (job.title || '').toLowerCase().split(/[^a-z]+/).filter(Boolean);
-    const leadWords = ['vp', 'svp', 'head', 'chief', 'director', 'cro', 'cco', 'ceo', 'president', 'vice', 'lead', 'manager'];
-    return words.some((w) => leadWords.indexOf(w) !== -1) ? 'leadership' : 'ic';
+  // Seniority bucket, inferred from the title. Checked most-specific first.
+  function seniorityOf(job) {
+    const t = (job.title || '').toLowerCase();
+    if (/\b(vp|svp|evp|head|chief|cro|cco|ceo|coo|president|director|manager|lead)\b/.test(t)) return 'leadership';
+    if (/\b(sdr|bdr)\b|business development|sales development/.test(t)) return 'sdrbdr';
+    if (/enterprise|strategic|major account|named account/.test(t)) return 'enterprise';
+    return 'ae';
   }
 
-  // Combinable filters: Region AND Level AND free-text search.
-  const filters = { region: 'all', level: 'all' };
+  // Remote vs on-site, inferred from location and employment type.
+  function workplaceOf(job) {
+    const hay = ((job.location || '') + ' ' + (job.employmentType || '') + ' ' + (job.type || '')).toLowerCase();
+    return /remote|telecommut|thuis|anywhere|work from home|\bwfh\b/.test(hay) ? 'remote' : 'onsite';
+  }
+
+  // Combinable filters: Region AND Seniority AND Workplace AND free-text search.
+  const filters = { region: 'all', seniority: 'all', workplace: 'all' };
   let searchTerm = '';
 
   function matches(job) {
     if (filters.region !== 'all' && regionOf(job) !== filters.region) return false;
-    if (filters.level !== 'all' && levelOf(job) !== filters.level) return false;
+    if (filters.seniority !== 'all' && seniorityOf(job) !== filters.seniority) return false;
+    if (filters.workplace !== 'all' && workplaceOf(job) !== filters.workplace) return false;
     if (searchTerm) {
       const hay = [job.title, job.company, job.location, job.region, job.comp]
         .filter(Boolean).join(' ').toLowerCase();
@@ -130,7 +138,7 @@
   }
 
   const isFiltered = () =>
-    filters.region !== 'all' || filters.level !== 'all' || !!searchTerm;
+    filters.region !== 'all' || filters.seniority !== 'all' || filters.workplace !== 'all' || !!searchTerm;
 
   let allJobs = fallback;
   const countEl = document.getElementById('jobs-count');
@@ -182,7 +190,8 @@
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
       filters.region = 'all';
-      filters.level = 'all';
+      filters.seniority = 'all';
+      filters.workplace = 'all';
       searchTerm = '';
       if (searchInput) searchInput.value = '';
       controls.querySelectorAll('.jobs-fgroup').forEach((g) => {
