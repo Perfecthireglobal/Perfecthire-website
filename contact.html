@@ -72,11 +72,7 @@
 
       <!-- right: form -->
       <div style="background:rgba(11,22,39,.7);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:40px;">
-        <form class="ph-form" action="https://api.web3forms.com/submit" method="POST" enctype="multipart/form-data">
-          <input type="hidden" name="access_key" value="39fbf05c-9c36-4080-bc05-57163137748e">
-          <input type="hidden" name="subject" value="New consultation request — PerfectHire Global">
-          <input type="hidden" name="from_name" value="PerfectHire Global website">
-          <input type="hidden" name="redirect" value="https://perfecthireglobal.com/thanks.html">
+        <form id="contact-form" class="ph-form" action="/api/contact" method="POST">
           <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div style="display:flex;flex-direction:column;gap:7px;">
@@ -104,6 +100,7 @@
               <textarea class="ph-inp" name="Message" rows="3" style="resize:vertical;" placeholder="Timeline, team size, context"></textarea>
             </div>
           </div>
+          <div id="contact-error" style="display:none;margin-top:14px;font-size:13.5px;color:#ff8b7b;">Something went wrong. Please email info@perfecthireglobal.com.</div>
           <button type="submit" style="width:100%;margin-top:22px;background:var(--accent,#47AEF2);color:#08172c;font-family:'Archivo',sans-serif;font-weight:700;font-size:16px;padding:16px;border:none;border-radius:10px;cursor:pointer;box-shadow:0 12px 30px -10px rgba(71,174,242,.7);">Request my consultation &nbsp;&rarr;</button>
         </form>
         <div style="display:flex;align-items:center;gap:14px;margin-top:16px;">

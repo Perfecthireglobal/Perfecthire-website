@@ -62,7 +62,7 @@ ${head || ''}
   <div style="position:sticky;top:0;z-index:50;background:rgba(9,20,41,.82);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06);">
     <div style="max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:16px 48px;">
       <a href="/index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
-        <img src="/assets/logo-white.png" alt="PerfectHire" style="height:42px;width:auto;display:block;">
+        <img src="/assets/logo-white.png" alt="PerfectHire" style="height:52px;width:auto;display:block;">
       </a>
       <button class="ph-nav-toggle" aria-label="Open menu"><span></span><span></span><span></span></button>
       <div class="ph-nav-links" style="display:flex;gap:28px;align-items:center;font-size:14px;color:#c1cdd8;font-weight:500;">
@@ -175,7 +175,7 @@ export async function onRequestGet(context) {
       <div style="position:sticky;top:96px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:#0b1627;padding:32px;">
         <div style="font-family:'Archivo',sans-serif;font-weight:800;font-size:20px;letter-spacing:-.01em;margin-bottom:8px;">Interested?</div>
         <p style="font-size:14.5px;line-height:1.6;color:#8fa5b5;margin:0 0 22px;">Apply with your CV or LinkedIn. We treat every application confidentially.</p>
-        <a href="/apply.html" style="display:block;text-align:center;background:var(--accent,#47AEF2);color:#08172c;font-family:'Archivo',sans-serif;font-weight:700;font-size:15px;padding:14px;border-radius:10px;text-decoration:none;margin-bottom:12px;">Apply for this role &nbsp;&rarr;</a>
+        <a href="/apply.html?role=${encodeURIComponent(job.title)}&amp;slug=${encodeURIComponent(slug)}" style="display:block;text-align:center;background:var(--accent,#47AEF2);color:#08172c;font-family:'Archivo',sans-serif;font-weight:700;font-size:15px;padding:14px;border-radius:10px;text-decoration:none;margin-bottom:12px;">Apply for this role &nbsp;&rarr;</a>
         <a href="${applyMail}" style="display:block;text-align:center;border:1px solid rgba(255,255,255,.2);color:#e4eaf0;font-weight:600;font-size:14px;padding:13px;border-radius:10px;text-decoration:none;">Email us directly</a>
       </div>
     </div>

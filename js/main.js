@@ -285,6 +285,24 @@
   // emails the CV via Resend). Requires a CV upload, a CV link, or LinkedIn.
   const apply = document.getElementById('apply-form');
   if (apply) {
+    // Role-aware application: if arriving from a specific vacancy
+    // (apply.html?role=VP%20Sales), show which role and tag the submission.
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const role = (params.get('role') || '').trim();
+      if (role) {
+        const roleField = document.getElementById('apply-role');
+        const banner = document.getElementById('apply-role-banner');
+        const roleName = document.getElementById('apply-role-name');
+        if (roleField) roleField.value = role;
+        if (roleName) roleName.textContent = role;
+        if (banner) banner.style.display = 'flex';
+        const heading = document.querySelector('#apply-form');
+        const pitch = document.querySelector('h1');
+        if (pitch) pitch.textContent = 'Apply for this role.';
+      }
+    } catch (e) { /* no-op */ }
+
     const err = document.getElementById('apply-error');
     const showErr = (msg) => {
       if (!err) return;
@@ -331,6 +349,45 @@
         .catch(() => {
           if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.innerHTML = label; }
           showErr('Could not send right now. Please email your CV to info@perfecthireglobal.com.');
+        });
+    });
+  }
+
+  // Consultation request: submit to our own /api/contact function (Resend),
+  // with a graceful no-JS fallback (the function redirects to /thanks.html).
+  const contact = document.getElementById('contact-form');
+  if (contact) {
+    const cerr = document.getElementById('contact-error');
+    const showCerr = (msg) => {
+      if (!cerr) return;
+      if (msg) cerr.textContent = msg;
+      cerr.style.display = 'block';
+      cerr.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+    contact.addEventListener('submit', (e) => {
+      if (!window.fetch || !window.FormData) return;
+      e.preventDefault();
+      if (cerr) cerr.style.display = 'none';
+      const btn = contact.querySelector('button[type="submit"]');
+      const label = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.style.opacity = '.7'; btn.textContent = 'Sending…'; }
+      fetch(contact.getAttribute('action') || '/api/contact', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'fetch' },
+        body: new FormData(contact),
+      })
+        .then((r) => r.json().then((d) => d).catch(() => ({ ok: r.ok })))
+        .then((data) => {
+          if (data && data.ok) {
+            window.location.href = '/thanks.html';
+          } else {
+            if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.innerHTML = label; }
+            showCerr((data && data.error) || 'Something went wrong. Please email info@perfecthireglobal.com.');
+          }
+        })
+        .catch(() => {
+          if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.innerHTML = label; }
+          showCerr('Could not send right now. Please email info@perfecthireglobal.com.');
         });
     });
   }

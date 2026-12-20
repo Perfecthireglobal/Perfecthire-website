@@ -75,6 +75,11 @@
       <div style="background:rgba(11,22,39,.7);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:40px;">
         <form id="apply-form" class="ph-form" action="/api/apply" method="POST" enctype="multipart/form-data">
           <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off">
+          <input type="hidden" name="Role applied for" id="apply-role">
+          <div id="apply-role-banner" style="display:none;align-items:center;gap:11px;background:rgba(71,174,242,.1);border:1px solid rgba(71,174,242,.35);border-radius:10px;padding:13px 16px;margin-bottom:20px;font-size:14px;line-height:1.5;color:#cfe3f5;">
+            <span style="color:var(--accent,#47AEF2);font-weight:700;flex:none;">&#10003;</span>
+            <span>You&rsquo;re applying for <strong id="apply-role-name" style="color:#fff;"></strong></span>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
             <div style="display:flex;flex-direction:column;gap:7px;">
               <label style="font-size:12.5px;color:#8fa5b5;font-weight:500;">Full name</label>
