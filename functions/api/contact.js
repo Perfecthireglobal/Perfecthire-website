@@ -54,6 +54,26 @@ export async function onRequestPost(context) {
     return reply(true, 200);
   }
 
+  // Spam protection: verify Cloudflare Turnstile when configured. Dormant until
+  // TURNSTILE_SECRET_KEY is set, so the form keeps working without it.
+  if (env.TURNSTILE_SECRET_KEY) {
+    let ok = false;
+    try {
+      const vr = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          secret: env.TURNSTILE_SECRET_KEY,
+          response: (form.get('cf-turnstile-response') || '').toString(),
+          remoteip: request.headers.get('CF-Connecting-IP') || '',
+        }),
+      });
+      const vj = await vr.json();
+      ok = !!(vj && vj.success);
+    } catch (e) { ok = false; }
+    if (!ok) return reply(false, 400, 'Spam check failed. Please try again, or email ' + MAILTO + '.');
+  }
+
   const field = (k) => (form.get(k) || '').toString().trim();
   const name = field('Name');
   const email = field('Email');

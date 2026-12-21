@@ -134,7 +134,7 @@
   };
 
   // Combinable filters: Region AND Seniority AND Workplace AND free-text search.
-  const filters = { region: 'all', seniority: 'all', workplace: 'all' };
+  const filters = { region: 'all', seniority: 'all', workplace: 'all', location: 'all' };
   let searchTerm = '';
 
   function matchesSearch(hay, term) {
@@ -152,6 +152,7 @@
     if (filters.region !== 'all' && regionOf(job) !== filters.region) return false;
     if (filters.seniority !== 'all' && seniorityOf(job) !== filters.seniority) return false;
     if (filters.workplace !== 'all' && workplaceOf(job) !== filters.workplace) return false;
+    if (filters.location !== 'all' && (job.location || '').toLowerCase().indexOf(filters.location) === -1) return false;
     if (searchTerm) {
       const hay = [job.title, job.company, job.location, job.region, job.comp]
         .filter(Boolean).join(' ').toLowerCase();
@@ -161,11 +162,39 @@
   }
 
   const isFiltered = () =>
-    filters.region !== 'all' || filters.seniority !== 'all' || filters.workplace !== 'all' || !!searchTerm;
+    filters.region !== 'all' || filters.seniority !== 'all' || filters.workplace !== 'all' || filters.location !== 'all' || !!searchTerm;
 
   let allJobs = fallback;
   const countEl = document.getElementById('jobs-count');
   const clearBtn = document.getElementById('jobs-clear');
+  const locationSelect = document.getElementById('jobs-location');
+
+  // Build the Location dropdown from the live roles (unique cities, sorted).
+  function populateLocations() {
+    if (!locationSelect) return;
+    const seen = {};
+    const cities = [];
+    allJobs.forEach((job) => {
+      const raw = (job.location || '').split(',')[0].replace(/\(.*$/, '').trim();
+      if (!raw) return;
+      const key = raw.toLowerCase();
+      if (!seen[key]) { seen[key] = 1; cities.push(raw); }
+    });
+    cities.sort((a, b) => a.localeCompare(b));
+    locationSelect.length = 1; // keep the "All locations" option
+    cities.forEach((c) => {
+      const opt = document.createElement('option');
+      opt.value = c.toLowerCase();
+      opt.textContent = c;
+      locationSelect.appendChild(opt);
+    });
+  }
+  if (locationSelect) {
+    locationSelect.addEventListener('change', () => {
+      filters.location = locationSelect.value || 'all';
+      render();
+    });
+  }
 
   function render() {
     const shown = allJobs.filter(matches);
@@ -215,8 +244,10 @@
       filters.region = 'all';
       filters.seniority = 'all';
       filters.workplace = 'all';
+      filters.location = 'all';
       searchTerm = '';
       if (searchInput) searchInput.value = '';
+      if (locationSelect) locationSelect.value = 'all';
       controls.querySelectorAll('.jobs-fgroup').forEach((g) => {
         g.querySelectorAll('.job-filter').forEach((b, i) => b.classList.toggle('is-active', i === 0));
       });
@@ -229,8 +260,8 @@
       if (!r.ok) throw new Error('jobs api unavailable');
       return r.json();
     })
-    .then((jobs) => { allJobs = jobs && jobs.length ? jobs : fallback; render(); })
-    .catch(() => { allJobs = fallback; render(); });
+    .then((jobs) => { allJobs = jobs && jobs.length ? jobs : fallback; populateLocations(); render(); })
+    .catch(() => { allJobs = fallback; populateLocations(); render(); });
 })();
 
 (function scrollReveal() {
