@@ -121,9 +121,32 @@
     return /remote|telecommut|thuis|anywhere|work from home|\bwfh\b/.test(hay) ? 'remote' : 'onsite';
   }
 
+  // Common location abbreviations, so "sf" finds "San Francisco" etc.
+  const LOC_ALIASES = {
+    sf: 'san francisco', sfo: 'san francisco', 'bay area': 'san francisco',
+    nyc: 'new york', ny: 'new york', nj: 'new jersey', bk: 'brooklyn',
+    la: 'los angeles', dc: 'washington', dmv: 'washington', atl: 'atlanta',
+    chi: 'chicago', bos: 'boston', sea: 'seattle', phl: 'philadelphia',
+    tx: 'texas', ca: 'california', fl: 'florida', mass: 'massachusetts',
+    uk: 'united kingdom', ldn: 'london', ams: 'amsterdam', nl: 'netherlands',
+    dach: 'germany', ger: 'germany', par: 'paris', mad: 'madrid', bcn: 'barcelona',
+    dxb: 'dubai', uae: 'united arab emirates', sg: 'singapore', emea: 'europe', apac: 'asia',
+  };
+
   // Combinable filters: Region AND Seniority AND Workplace AND free-text search.
   const filters = { region: 'all', seniority: 'all', workplace: 'all' };
   let searchTerm = '';
+
+  function matchesSearch(hay, term) {
+    if (hay.indexOf(term) !== -1) return true;
+    // whole-word alias lookup, so "sf"/"nyc" resolve to the full city name
+    const alias = LOC_ALIASES[term];
+    if (alias && hay.indexOf(alias) !== -1) return true;
+    // also expand aliases that appear as words inside a multi-word query
+    const words = term.split(/\s+/).filter(Boolean);
+    if (words.length > 1 && words.every((w) => hay.indexOf(LOC_ALIASES[w] || w) !== -1)) return true;
+    return false;
+  }
 
   function matches(job) {
     if (filters.region !== 'all' && regionOf(job) !== filters.region) return false;
@@ -132,7 +155,7 @@
     if (searchTerm) {
       const hay = [job.title, job.company, job.location, job.region, job.comp]
         .filter(Boolean).join(' ').toLowerCase();
-      if (hay.indexOf(searchTerm) === -1) return false;
+      if (!matchesSearch(hay, searchTerm)) return false;
     }
     return true;
   }
