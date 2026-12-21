@@ -133,6 +133,28 @@
     dxb: 'dubai', uae: 'united arab emirates', sg: 'singapore', emea: 'europe', apac: 'asia',
   };
 
+  // Clean city options for the Location dropdown. Each entry is [label, matchTerms].
+  // An option appears only if at least one open role's location matches its terms.
+  const CITY_DEFS = [
+    ['New York', ['new york', 'nyc']],
+    ['San Francisco', ['san francisco', 'sf bay', 'bay area']],
+    ['Austin', ['austin']],
+    ['Boston', ['boston']],
+    ['Seattle', ['seattle']],
+    ['Chicago', ['chicago']],
+    ['Atlanta', ['atlanta']],
+    ['Washington DC', ['washington']],
+    ['Miami', ['miami']],
+    ['Mountain View', ['mountain view']],
+    ['Los Angeles', ['los angeles']],
+    ['Amsterdam', ['amsterdam']],
+    ['Rotterdam', ['rotterdam']],
+    ['London', ['london']],
+    ['Brussels', ['brussel']],
+    ['Benelux', ['benelux']],
+    ['Remote', ['remote']],
+  ];
+
   // Combinable filters: Region AND Seniority AND Workplace AND free-text search.
   const filters = { region: 'all', seniority: 'all', workplace: 'all', location: 'all' };
   let searchTerm = '';
@@ -152,7 +174,11 @@
     if (filters.region !== 'all' && regionOf(job) !== filters.region) return false;
     if (filters.seniority !== 'all' && seniorityOf(job) !== filters.seniority) return false;
     if (filters.workplace !== 'all' && workplaceOf(job) !== filters.workplace) return false;
-    if (filters.location !== 'all' && (job.location || '').toLowerCase().indexOf(filters.location) === -1) return false;
+    if (filters.location !== 'all') {
+      const def = CITY_DEFS[+filters.location];
+      const L = (job.location || '').toLowerCase();
+      if (!def || !def[1].some((t) => L.indexOf(t) !== -1)) return false;
+    }
     if (searchTerm) {
       const hay = [job.title, job.company, job.location, job.region, job.comp]
         .filter(Boolean).join(' ').toLowerCase();
@@ -169,23 +195,20 @@
   const clearBtn = document.getElementById('jobs-clear');
   const locationSelect = document.getElementById('jobs-location');
 
-  // Build the Location dropdown from the live roles (unique cities, sorted).
+  // Build the Location dropdown: show each known city that at least one open
+  // role is in, with a clean label pulled from the messy free-text locations.
   function populateLocations() {
     if (!locationSelect) return;
-    const seen = {};
-    const cities = [];
-    allJobs.forEach((job) => {
-      const raw = (job.location || '').split(',')[0].replace(/\(.*$/, '').trim();
-      if (!raw) return;
-      const key = raw.toLowerCase();
-      if (!seen[key]) { seen[key] = 1; cities.push(raw); }
-    });
-    cities.sort((a, b) => a.localeCompare(b));
     locationSelect.length = 1; // keep the "All locations" option
-    cities.forEach((c) => {
+    CITY_DEFS.forEach((def, idx) => {
+      const present = allJobs.some((job) => {
+        const L = (job.location || '').toLowerCase();
+        return def[1].some((t) => L.indexOf(t) !== -1);
+      });
+      if (!present) return;
       const opt = document.createElement('option');
-      opt.value = c.toLowerCase();
-      opt.textContent = c;
+      opt.value = String(idx);
+      opt.textContent = def[0];
       locationSelect.appendChild(opt);
     });
   }

@@ -1,0 +1,5 @@
+# Always revalidate JS and CSS so visitors never run a stale cached build.
+/js/*
+  Cache-Control: public, max-age=0, must-revalidate
+/css/*
+  Cache-Control: public, max-age=0, must-revalidate
